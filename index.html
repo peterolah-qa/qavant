@@ -4202,14 +4202,16 @@ const isTouchDevice = matchMedia('(pointer:coarse)').matches || 'ontouchstart' i
 const USE_LIVE_METRICS = true;
 const GH = 'https://github.com/peterolah-qa/';
 const SUITES = {
-  ui:   { name:'playwright', repo:'qavant-tests',     run: GH+'qavant-tests/actions/workflows/playwright.yml' },
+  // branch: where the suite publishes status.json. qavant-tests uses its own `status` branch, because its main only
+  // takes PRs with green checks and its CI bot cannot push there (QA workflow adoption, qavant-tests README)
+  ui:   { name:'playwright', repo:'qavant-tests',     branch:'status', run: GH+'qavant-tests/actions/workflows/playwright.yml' },
   sel:  { name:'selenium',   repo:'qavant-selenium',  run: GH+'qavant-selenium/actions/workflows/selenium.yml' },
   api:  { name:'newman',     repo:'qavant-api-tests', run: GH+'qavant-api-tests/actions/workflows/api-tests.yml' },
   perf: { name:'k6 smoke',   repo:'qavant-perf',      run: GH+'qavant-perf/actions/workflows/k6.yml' },
 };
-const statusUrl = repo => `https://raw.githubusercontent.com/peterolah-qa/${repo}/main/status.json`;
+const statusUrl = (repo, branch = 'main') => `https://raw.githubusercontent.com/peterolah-qa/${repo}/${branch}/status.json`;
 // kept for the metric cards' offline fallback (SUITE block above)
-const METRICS_URL = statusUrl(SUITES.ui.repo);
+const METRICS_URL = statusUrl(SUITES.ui.repo, SUITES.ui.branch);
 const API_METRICS_URL = statusUrl(SUITES.api.repo);
 
 const uiFallback  = { testsRun: SUITE.ui.total,  testsTotal: SUITE.ui.total,
@@ -4251,7 +4253,7 @@ async function fetchStatus(url, fallback){
 const suitesReady = Promise.all(
   Object.entries(SUITES).map(async ([k, cfg]) => {
     const fb = k === 'ui' ? uiFallback : k === 'api' ? apiFallback : noData;
-    return [k, await fetchStatus(statusUrl(cfg.repo), fb)];
+    return [k, await fetchStatus(statusUrl(cfg.repo, cfg.branch), fb)];
   })
 ).then(Object.fromEntries);
 

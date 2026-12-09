@@ -130,3 +130,12 @@ Newest entries at the bottom. Each entry: **what**, **why**, **how verified**.
 - Full run impossible here (Maven Central unreachable from sandbox).
 - Static check: all 11 locators resolved against the new DOM — 10 match; `By.id("boot")` → 0, but `HomePage.open()` waits on `invisibilityOfElementLocated(boot)` which is `true` for an absent element → passes. Cleanup (dead wait) optional.
 - **Todo for Peter:** run `mvn test -DbaseUrl=…` against the Netlify deploy preview before merge.
+
+## 2026-12-09 — qavant-tests publishes status.json on its own branch
+
+qavant-tests adopted the Qavant AI QA workflow: its `main` now takes only pull requests with green checks, and on a
+personal account GitHub Actions cannot be exempted from that ruleset. Its CI bot therefore publishes `status.json` to
+the branch `status`, and the site reads it from
+`https://raw.githubusercontent.com/peterolah-qa/qavant-tests/status/status.json`. `SUITES` got an optional `branch`
+(default `main`); the other three suites are unchanged. D4 holds: the numbers still come only from what CI published,
+and a run that cannot publish, or publishes a stale file, turns red in qavant-tests.
